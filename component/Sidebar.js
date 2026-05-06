@@ -1,92 +1,151 @@
+import {
+  Feather,
+  FontAwesome5,
+  Ionicons,
+  MaterialIcons,
+} from "@expo/vector-icons";
+import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import {
-  View,
-  Text,
-  Image,
-  TouchableOpacity,
-  StyleSheet,
   Animated,
+  Image,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
-import { useRouter } from "expo-router";
 
 export default function Sidebar() {
   const router = useRouter();
 
-  const [active, setActive] = useState(3);
+  const [active, setActive] = useState(2);
   const [expanded, setExpanded] = useState(false);
 
-  const widthAnim = useState(new Animated.Value(70))[0];
+  const widthAnim = useState(new Animated.Value(75))[0];
 
   const toggleExpand = () => {
     setExpanded(true);
+
     Animated.timing(widthAnim, {
-      toValue: 220,
-      duration: 200,
+      toValue: 250,
+      duration: 250,
       useNativeDriver: false,
     }).start();
   };
 
   const menu = [
-    { icon: "👤", type: "profile", route: "/profile" },
-    { label: "Subscribe", icon: "👑" },
-    { label: "Search", icon: "🔍" },
-    { label: "Home", icon: "🏠", route: "/home" },
-    { label: "Live TV", icon: "📺" },
-    { label: "Sports", icon: "🔥" },
-    { label: "My OTTs", icon: "🎬", route: "/ottplayapp" },
-    { label: "Watchlist", icon: "➕" },
-    { label: "Settings", icon: "⚙️" , route: "/setting"},
-  ];
+  {
+    label: "Subscribe",
+    iconLib: MaterialIcons,
+    iconName: "subscriptions",
+  },
+  {
+    label: "Search",
+    iconLib: Feather,
+    iconName: "search",
+  },
+  {
+    label: "Home",
+    iconLib: Feather,
+    iconName: "home",
+    route: "/home",
+  },
+  {
+    label: "Live TV",
+    iconLib: Ionicons,
+    iconName: "tv-outline",
+  },
+  {
+    label: "Sports",
+    iconLib: FontAwesome5,
+    iconName: "fire",
+  },
+  {
+    label: "My OTTs",
+    iconLib: MaterialIcons,
+    iconName: "apps",
+    route: "/ottplayapp",
+  },
+  {
+    label: "Watchlist",
+    iconLib: Ionicons,
+    iconName: "add-circle-outline",
+  },
+];
 
   return (
     <Animated.View style={[styles.sidebar, { width: widthAnim }]}>
-      {menu.map((item, i) => (
-        <TouchableOpacity
-          key={i}
-          onPress={() => {
-            setActive(i);
-            toggleExpand();
+      
+      {/* PROFILE SECTION */}
+      <TouchableOpacity
+        onPress={() => {
+          toggleExpand();
+          router.push("/profile");
+        }}
+        style={styles.profileContainer}
+      >
+        <Image
+          source={{ uri: "https://i.pravatar.cc/100?img=12" }}
+          style={styles.avatar}
+        />
 
-            if (item.route) {
-              router.push(item.route);
-            }
-          }}
-          style={[
-            styles.item,
-            active === i && styles.active,
-            { justifyContent: expanded ? "flex-start" : "center" },
-          ]}
-        >
-          {/* PROFILE IMAGE */}
-          {item.type === "profile" ? (
-            <Image
-              source={{ uri: "https://i.pravatar.cc/100?img=1" }}
-              style={styles.avatar}
-            />
-          ) : (
-            <Text
-              style={[
-                styles.icon,
-                active === i && styles.iconActive,
-              ]}
-            >
-              {item.icon}
-            </Text>
-          )}
+        {expanded && (
+          <View style={styles.profileTextContainer}>
+            <Text style={styles.userName}>User 1</Text>
 
-          {/* LABEL */}
-          {expanded && item.label && (
-            <Text
-              style={[
-                styles.label,
-                active === i && styles.iconActive,
-              ]}
-            >
-              {item.label}
-            </Text>
-          )}
-        </TouchableOpacity>
-      ))}
+            <Text style={styles.familyMode}>Family Mode</Text>
+
+            <Text style={styles.switchProfile}>Switch Profile</Text>
+          </View>
+        )}
+      </TouchableOpacity>
+
+      {/* MENU */}
+      <View style={styles.menuContainer}>
+        {menu.map((item, i) => (
+          <TouchableOpacity
+            key={i}
+            onPress={() => {
+              setActive(i);
+              toggleExpand();
+
+              if (item.route) {
+                router.push(item.route);
+              }
+            }}
+            style={[
+              styles.item,
+              active === i && styles.active,
+              {
+                justifyContent: expanded ? "flex-start" : "center",
+              },
+            ]}
+          >
+            <View style={styles.iconContainer}>{item.icon}</View>
+
+            {expanded && (
+              <Text
+                style={[
+                  styles.label,
+                  active === i && styles.labelActive,
+                ]}
+              >
+                {item.label}
+              </Text>
+            )}
+          </TouchableOpacity>
+        ))}
+      </View>
+
+      {/* SETTINGS BOTTOM */}
+      <TouchableOpacity
+        onPress={() => router.push("/setting")}
+        style={styles.settingsButton}
+      >
+        <Ionicons name="settings-outline" size={22} color="#fff" />
+
+        {expanded && <Text style={styles.settingsText}>Settings</Text>}
+      </TouchableOpacity>
     </Animated.View>
   );
 }
@@ -97,45 +156,92 @@ const styles = StyleSheet.create({
     left: 0,
     top: 0,
     height: "100%",
-    backgroundColor: "rgba(0,0,0,0.95)",
-    paddingTop: 40,
-    zIndex: 100, // 🔥 FIX overlap issue
+    backgroundColor: "#0f0f0f",
+    paddingHorizontal: 5,
+    zIndex: 100,
+  },
+
+  profileContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 35,
+    paddingHorizontal: 10,
+  },
+
+  avatar: {
+    width: 45,
+    height: 45,
+    borderRadius: 25,
+  },
+
+  profileTextContainer: {
+    marginLeft: 12,
+  },
+
+  userName: {
+    color: "#fff",
+    fontSize: 16,
+    fontWeight: "600",
+  },
+
+  familyMode: {
+    color: "#aaa",
+    fontSize: 13,
+  },
+
+  switchProfile: {
+    color: "#fff",
+    fontSize: 13,
+    marginTop: 4,
+  },
+
+  menuContainer: {
+    flex: 1,
   },
 
   item: {
-    height: 55,
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: 10,
-    borderRadius: 30,
-    marginVertical: -3,
+    height: 38,
+    borderRadius: 14,
+    paddingHorizontal: 12,
+    marginBottom: 8,
   },
 
   active: {
     backgroundColor: "#fff",
   },
 
-  icon: {
-    fontSize: 20,
-    width: 30,
-    textAlign: "center",
-    color: "#fff",
+  iconContainer: {
+    width: 28,
+    alignItems: "center",
   },
 
-  iconActive: {
+  
+  
+  label: {
+    color: "#fff",
+    fontSize: 15,
+    marginLeft: 15,
+    fontWeight: "500",
+  },
+
+  labelActive: {
     color: "#000",
   },
 
-  label: {
-    fontSize: 15,
-    color: "#fff",
-    marginLeft: 10,
+  settingsButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 14,
+    paddingVertical: 18,
+   
   },
 
-  avatar: {
-    width: 30,
-    height: 30,
-    borderRadius: 20,
-    marginBottom: 60,
+  settingsText: {
+    color: "#fff",
+    marginLeft: 15,
+    fontSize: 15,
+    fontWeight: "500",
   },
 });

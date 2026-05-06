@@ -13,5 +13,5 @@
     "**/*.tsx",
     ".expo/types/**/*.ts",
     "expo-env.d.ts"
-  ]
+, "app/index.jsx", "app/home.jsx", "app/modal.jsx", "app/ottplayapp.jsx", "app/setting.jsx", "component/MovieCard.jsx", "component/MovieRow.jsx"  ]
 }
